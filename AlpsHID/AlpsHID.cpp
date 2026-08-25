@@ -2,12 +2,13 @@
  Touchpad Event Driver (https://github.com/alexandred/VoodooI2C) and the Linux kernel driver
  for the alps t4 touchpad (https://github.com/torvalds/linux/blob/master/drivers/hid/hid-alps.c) */
 
-
 #include "AlpsHID.hpp"
+#include <IOKit/pwr_mgt/RootDomain.h>
 
 
 #define super IOHIDEventService
 OSDefineMetaClassAndStructors(AlpsHIDEventDriver, IOHIDEventService);
+
 
 void AlpsHIDEventDriver::t4_device_init() {
     
@@ -82,6 +83,17 @@ exit:
 }
 
 void AlpsHIDEventDriver::handleInterruptReport(AbsoluteTime timestamp, IOMemoryDescriptor *report, IOHIDReportType report_type, UInt32 report_id) {
+
+    // Suppress Alps input reports while the lid is closed.
+    IOPMrootDomain *root = getPMRootDomain();
+    if (root) {
+        OSBoolean *state = OSDynamicCast(
+            OSBoolean,
+            root->getProperty("AppleClamshellState")
+        );
+        if (state == kOSBooleanTrue)
+            return;
+    }
     
     switch (dev_type) {
         case T4:
