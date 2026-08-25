@@ -2,7 +2,6 @@
  Touchpad Event Driver (https://github.com/alexandred/VoodooI2C) and the Linux kernel driver
  for the alps t4 touchpad (https://github.com/torvalds/linux/blob/master/drivers/hid/hid-alps.c) */
 
-
 #include "AlpsHID.hpp"
 #include <IOKit/pwr_mgt/RootDomain.h>
 
